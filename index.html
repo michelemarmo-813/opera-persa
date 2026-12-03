@@ -429,7 +429,7 @@
           <summary>Come sono costruiti e controllati i dati</summary>
           <ul>
             <li><strong>Nomi delle testate.</strong> Le varianti sono state unificate (per esempio «L'Espresso colore» in «L'Espresso Colore», «Il Manifesto» in «Il manifesto», i supplementi ricondotti a «L'Espresso»; «Op. Cit» nel titolo ufficiale ACNP).</li>
-            <li><strong>Pseudonimi.</strong> L'autore è indicato come <em>Umberto Eco [pseudonimo]</em> quando l'articolo è uscito sotto pseudonimo; i casi sono registrati uno per uno.</li>
+            <li><strong>Firme.</strong> Per ogni articolo il campo «Firmato come» riporta il modo in cui Eco si è firmato: uno pseudonimo (per esempio «Dedalus»), delle iniziali («U. E.») o il nome per esteso; quando la fonte non indica altro vale «Umberto Eco».</li>
             <li><strong>Collegamenti esterni.</strong> Un pilota ha cercato su Wikidata le 20 riviste con più articoli: ne sono state collegate <span data-conteggio="n-riviste-wikidata"></span> dopo verifica a mano, le altre sono state scartate perché senza risultati pertinenti o ambigue.</li>
             <li><strong>Note mostrate e nascoste.</strong> Nelle schede compaiono solo le note brevi sulle ristampe; le note lunghe, le anticipazioni, le note libere degli indici e quelle in inglese sono nascoste in visualizzazione.</li>
             <li><strong>Campi vuoti.</strong> I campi con valore «N.D.» o vuoto non compaiono nelle schede; se tutti i dati bibliografici di un capitolo sono N.D., la scheda riporta solo «N.D.».</li>
@@ -889,6 +889,14 @@ function colonneHTML(sx, dx){
   if(!sx.length && !dx.length) return "";
   return "<div class='scheda-colonne'>" + (sx.length ? "<div class='col'>" + sx.join("") + "</div>" : "") + (dx.length ? "<div class='col'>" + dx.join("") + "</div>" : "") + "</div>";
 }
+// v1.13: «Firmato come» di un articolo mostrato dentro la scheda di una voce d'indice.
+function firmaConVoce(a, voce){
+  const f = a && a.firmato_come ? a.firmato_come : "";
+  if(f && f !== "Umberto Eco") return f;
+  const pv = voce && voce.pseudonimo ? String(voce.pseudonimo).trim() : "";
+  return (pv && pv !== "N.D.") ? pv : (f || "Umberto Eco");
+}
+
 function campiArticoloHTML(raw, opzioni){
   const escludi = opzioni && opzioni.escludiLibro ? opzioni.escludiLibro : null;
   const artId = raw.id_completo || raw.id;
@@ -911,10 +919,11 @@ function campiArticoloHTML(raw, opzioni){
     sx.push(campoCol("Titolo", titoloHtml));
   }
   const htmlTipo = "<div class='campo'><b>Tipo:</b> Articolo di " + (raw.tipo_pubblicazione === "quotidiano" ? "quotidiano" : "rivista") + "</div>";
-  // v1.7: "Umberto Eco [Pseudonimo]" se l'articolo ha eco:pseudonimo nei dati
-  // (campo raw.pseudonimo); altrimenti solo "Umberto Eco". Vale per tutte le
-  // schede articolo (Articoli, pannello del grafo, Raccolte, Linea del tempo).
-  const htmlAutore = "<div class='campo'><b>Autore:</b> Umberto Eco" + (raw.pseudonimo ? " [" + raw.pseudonimo + "]" : "") + "</div>";
+  // v1.13: «Firmato come» al posto di «Autore»: il modo in cui Eco ha firmato l'articolo
+  // (pseudonimo, iniziali o nome per esteso; campo raw.firmato_come, da eco:firmatoCome;
+  // se manca, "Umberto Eco"). Vale per tutte le schede articolo (Articoli, pannello del
+  // grafo, Raccolte, Linea del tempo).
+  const htmlAutore = "<div class='campo'><b>Firmato come:</b> " + escHtmlIndice(raw.firmato_come || "Umberto Eco") + "</div>";
   if(fissi){ dx.push(htmlTipo); sx.push(htmlAutore); dx.push(campoCol("Co-autore", opzioni.coautore ? escHtmlIndice(opzioni.coautore) : "")); }
   else html += htmlTipo + htmlAutore;
   // Titolo dell'opera recensita/schedata, quando il titolo dell'articolo
@@ -1460,6 +1469,15 @@ function hashIds(idsOrdinati){
   return (h >>> 0).toString(16);
 }
 
+// Secondo codice di controllo delle posizioni salvate: hash (stesso FNV-1a)
+// dell'elenco ORDINATO degli archi della vista, come coppie "da>a". Serve a
+// scoprire il caso che hashIds non vede: stessi nodi ma collegamenti
+// cambiati (un articolo che passa a un'altra rivista, un nuovo isVersionOf),
+// quindi posizioni salvate "vecchie" rispetto ai collegamenti attuali.
+function hashArchi(archi){
+  return hashIds(archi.map(e => e.from + ">" + e.to).sort());
+}
+
 // iterations abbassato da 500 (il valore usato quando la fisica guidava
 // anche l'interazione dal vivo) a 150: misurato nel browser (vedi la prova
 // 1 nel report), 500 iterazioni qui portavano il grafo pronto in 7-9
@@ -1639,6 +1657,13 @@ async function costruisciVista(vistaKey){
   const precalcolo = (typeof POSIZIONI_INIZIALI !== "undefined" && POSIZIONI_INIZIALI.viste) ? POSIZIONI_INIZIALI.viste[vistaKey] : null;
   const precalcoloValido = !PRECALCOLO_OFFLINE && !!precalcolo && precalcolo.nNodi === idsOrdinati.length && precalcolo.hash === hashAttuale;
 
+  // Controllo sugli archi (solo avviso: le posizioni si usano comunque, perche'
+  // il ripiego ridisegnerebbe l'intero grafo; l'avviso dice cosa rigenerare).
+  const hashArchiAttuale = hashArchi(archiPreparati);
+  if(precalcoloValido && precalcolo.hashArchi !== hashArchiAttuale){
+    console.warn('Le posizioni precalcolate in posizioni_iniziali.js per la vista "' + vistaKey + '" sono state calcolate con collegamenti (archi) diversi da quelli attuali' + (precalcolo.hashArchi === undefined ? ' (il file non contiene il controllo sugli archi)' : '') + ': alcuni nodi potrebbero non essere nella posizione naturale. Rigenerare con grafo_eco/layout_iniziale/ricalcola_da_posizioni_precedenti.py (o precalcola_layout.js).');
+  }
+
   let posizioni;
   if(PRECALCOLO_OFFLINE){
     // Nessuna fretta: lascia la fisica arrivare a un vero equilibrio (vedi
@@ -1668,7 +1693,7 @@ async function costruisciVista(vistaKey){
 
   if(PRECALCOLO_OFFLINE){
     window.__PRECALCOLO_RISULTATO__ = window.__PRECALCOLO_RISULTATO__ || {};
-    window.__PRECALCOLO_RISULTATO__[vistaKey] = { nNodi: idsOrdinati.length, hash: hashAttuale, posizioni };
+    window.__PRECALCOLO_RISULTATO__[vistaKey] = { nNodi: idsOrdinati.length, hash: hashAttuale, nArchi: archiPreparati.length, hashArchi: hashArchiAttuale, posizioni };
   }
 }
 
@@ -1961,6 +1986,8 @@ network.on("blurNode", function(params){
 // senza mai formare un cerchio o una corona geometrica. Ritorna una Promise
 // che si risolve con {id:{x,y}} (solo i membri, {} se non c'e' nulla da
 // aggiustare per questa rivista).
+const RAGGIO_OSTACOLI_APERTURA_PX = 1400; // nodi visibili entro questa distanza dalla rivista fanno da ostacoli fermi
+const ITERAZIONI_APERTURA_GRUPPO = 600;   // iterazioni FISSE dell'assestamento (nessun timer a tempo reale)
 function ricalcolaMembriApertiRivista(idRivista, posizioneRivista){
   const vista = VISTE[vistaCorrente];
   if(!vista) return Promise.resolve({});
@@ -2018,17 +2045,57 @@ function ricalcolaMembriApertiRivista(idRivista, posizioneRivista){
     const n = nodesDS.get(id);
     nodiPreparati.push({ id, x:n.x, y:n.y, fixed:{x:true,y:true}, mass:n.mass, size:n.size, shape:n.shape });
   });
+  // (2026-12-03) Punto di partenza RIPRODUCIBILE: la posizione BASE (salvata)
+  // del box-anno a cui il membro appartiene, piu' lo sparpagliamento
+  // deterministico - mai la posizione corrente del membro, che dipende da
+  // quante volte il gruppo e' stato aperto/chiuso/ripristinato e da dove
+  // l'ha trascinato l'utente. Cosi' lo stesso insieme di ancore dà sempre
+  // lo stesso risultato (Ripristina disposizione e' idempotente).
+  const posizioneBaseBox = {};
+  clusterAperti.forEach(c=>{
+    const b = vista.nodiPreparati.find(n=>n.id===c.id);
+    c.membri.forEach(m=>{ posizioneBaseBox[m.id] = b ? {x:b.x, y:b.y} : posizioneRivista; });
+  });
   membri.forEach(m=>{
-    const n = nodesDS.get(m.id);
     const s = sparpagliamentoDeterministico(m.id);
-    const base = n || posizioneRivista;
+    const base = posizioneBaseBox[m.id] || posizioneRivista;
     const stile = styleNodo(m);
     nodiPreparati.push({ id:m.id, x:base.x+s.dx, y:base.y+s.dy, mass:stile.mass, size:stile.size, shape:stile.shape });
   });
 
+  // (2026-12-03) Ostacoli: tutti gli altri nodi VISIBILI vicini (non solo i
+  // vicini diretti) entrano fermi nella rete temporanea, per respingere i
+  // membri: prima i membri potevano finire sopra nodi di altre testate o di
+  // altri gruppi, che la rete temporanea semplicemente non conosceva.
+  const idsGia = new Set(nodiPreparati.map(n=>n.id));
+  // posizioni VIVE (network.getPositions): nodesDS puo' avere le coordinate di
+  // partenza di un nodo che l'utente ha poi trascinato
+  const posizioniViveOstacoli = network.getPositions(nodesDS.getIds({filter: n => !n.hidden && !idsGia.has(n.id)}));
+  nodesDS.get({filter: n => !n.hidden && !idsGia.has(n.id) && posizioniViveOstacoli[n.id] &&
+      Math.hypot(posizioniViveOstacoli[n.id].x-posizioneRivista.x, posizioniViveOstacoli[n.id].y-posizioneRivista.y) < RAGGIO_OSTACOLI_APERTURA_PX})
+    .forEach(n=>{
+      const pv = posizioniViveOstacoli[n.id] || n;
+      // NB: nodesDS restituisce null per le proprieta' non impostate (es. mass
+      // dei riquadri-anno): passarle cosi' a vis-network azzera la massa e
+      // quindi la repulsione. Si copiano solo le proprieta' con un valore.
+      const o = { id:n.id, x:pv.x, y:pv.y, fixed:{x:true,y:true}, shape:n.shape || "dot" };
+      o.mass = (n.mass !== null && n.mass !== undefined) ? n.mass : 1;
+      if(n.size !== null && n.size !== undefined) o.size = n.size;
+      if(o.shape === "box"){ // i riquadri-anno hanno dimensione propria (etichetta)
+        if(n.label !== null && n.label !== undefined) o.label = n.label;
+        if(n.font) o.font = n.font;
+        if(n.margin !== null && n.margin !== undefined) o.margin = n.margin;
+      }
+      nodiPreparati.push(o);
+    });
+
+  // Solo gli archi che toccano la rivista o un membro contano (gli altri
+  // collegano nodi fermi fra loro: nessun effetto). Stesso modello di arco
+  // della disposizione principale (smooth:false: stessa lunghezza a riposo).
   const idsRete = new Set(nodiPreparati.map(n=>n.id));
-  const archiPreparati = edgesDS.get({filter: a => !a.hidden && idsRete.has(a.from) && idsRete.has(a.to)})
-    .map((a,i) => ({id:"tmp"+i, from:a.from, to:a.to}));
+  const idsMobili = new Set([idRivista, ...idsMembri]);
+  const archiPreparati = edgesDS.get({filter: a => !a.hidden && idsRete.has(a.from) && idsRete.has(a.to) && (idsMobili.has(a.from) || idsMobili.has(a.to))})
+    .map((a,i) => ({id:"tmp"+i, from:a.from, to:a.to, smooth:false}));
 
   // NON un calcolo a convergenza "a tetto di iterazioni alto" (come
   // calcolaDisposizione/OPZIONI_FISICA_PRECALCOLO_OFFLINE, usato per la
@@ -2054,17 +2121,65 @@ function ricalcolaMembriApertiRivista(idRivista, posizioneRivista){
   // ancora reale, il caso piu' difficile trovato).
   const idsDaAssestare = membri.map(m=>m.id);
   return assestaFisicamenteInvisibile(nodiPreparati, archiPreparati, idsDaAssestare).then(posizioni=>{
+    separaMembriDaiNodiFermi(posizioni, idsDaAssestare, nodiPreparati);
     const risultato = {};
     membri.forEach(m=>{ if(posizioni[m.id]) risultato[m.id] = posizioni[m.id]; });
     return risultato;
   });
 }
 
+// (2026-12-03) Ultimo passo, deterministico, dopo la fisica: dove un membro
+// appena assestato finisce comunque sopra un nodo fermo (un riquadro-anno, un
+// altro articolo, la testata) o sopra un altro membro - succede dove la zona
+// e' gia' affollata e le forze si bilanciano proprio li' - lo si sposta
+// quanto basta per liberarlo (al piu' qualche decina di pixel), lungo
+// l'asse di minor penetrazione. Lo stesso input da' sempre lo stesso risultato.
+function separaMembriDaiNodiFermi(posizioni, idsMembri, nodiPreparati){
+  const fermi = nodiPreparati.filter(n => n.fixed && posizioni[n.id]);
+  const MEZZO_BOX = { w:34, h:22 }, RAGGIO_PUNTO = 20;
+  const ordine = idsMembri.slice().sort();
+  for(let passo=0; passo<80; passo++){
+    let mosso = false;
+    ordine.forEach(id=>{
+      const p = posizioni[id]; if(!p) return;
+      fermi.forEach(o=>{
+        const q = posizioni[o.id];
+        const dx = p.x-q.x, dy = p.y-q.y;
+        if(o.shape === "box"){
+          if(Math.abs(dx) < MEZZO_BOX.w && Math.abs(dy) < MEZZO_BOX.h){
+            if((MEZZO_BOX.w-Math.abs(dx)) < (MEZZO_BOX.h-Math.abs(dy))) p.x += (dx<0?-1:1)*(MEZZO_BOX.w-Math.abs(dx)+1);
+            else p.y += (dy<0?-1:1)*(MEZZO_BOX.h-Math.abs(dy)+1);
+            mosso = true;
+          }
+        } else {
+          const d = Math.hypot(dx,dy);
+          if(d < RAGGIO_PUNTO){
+            const u = d > 0.001 ? {x:dx/d, y:dy/d} : {x:1, y:0};
+            p.x += u.x*(RAGGIO_PUNTO-d+1); p.y += u.y*(RAGGIO_PUNTO-d+1);
+            mosso = true;
+          }
+        }
+      });
+      ordine.forEach(id2=>{
+        if(id2 <= id) return;
+        const q = posizioni[id2]; if(!q) return;
+        const dx = p.x-q.x, dy = p.y-q.y, d = Math.hypot(dx,dy);
+        if(d < RAGGIO_PUNTO){
+          const u = d > 0.001 ? {x:dx/d, y:dy/d} : {x:1, y:0}, m = (RAGGIO_PUNTO-d+1)/2;
+          p.x += u.x*m; p.y += u.y*m; q.x -= u.x*m; q.y -= u.y*m;
+          mosso = true;
+        }
+      });
+    });
+    if(!mosso) break;
+  }
+}
+
 // Calcola dove si fermerebbero i nodi di (idsDaAssestare) sotto la stessa
-// fisica del trascinamento dal vivo (OPZIONI_FISICA_TRASCINAMENTO) e con lo
-// stesso criterio di "fermo" (SOGLIA_PX_FERMO/CONTROLLI_FERMO_DI_SEGUITO/
-// INTERVALLO_CONTROLLO_ASSESTAMENTO_MS/LIMITE_ASSESTAMENTO_MS, tutte
-// invariate, definite piu' sotto), ma su una rete vis-network temporanea
+// fisica del trascinamento dal vivo (OPZIONI_FISICA_TRASCINAMENTO), per un
+// numero FISSO di iterazioni (ITERAZIONI_APERTURA_GRUPPO: dal 2026-12-03 non
+// piu' i timer a tempo reale SOGLIA_PX_FERMO/LIMITE_ASSESTAMENTO_MS, che
+// davano risultati diversi su computer diversi), su una rete vis-network temporanea
 // fuori dallo schermo - mai mostrata, mai interagibile - cosi' da poter
 // "provare" in anticipo, senza che l'utente veda nulla, il risultato a cui
 // un tocco dal vivo arriverebbe comunque. Struttura del contenitore
@@ -2078,59 +2193,33 @@ function assestaFisicamenteInvisibile(nodiPreparati, archiPreparati, idsDaAssest
     const contenitoreOmbra = document.createElement("div");
     contenitoreOmbra.style.cssText = "position:absolute; left:-99999px; top:0; width:1200px; height:800px;";
     document.body.appendChild(contenitoreOmbra);
+    if(!idsDaAssestare.length){ contenitoreOmbra.remove(); resolve({}); return; }
+    // (2026-12-03) Numero FISSO di iterazioni (nessun timer a tempo reale:
+    // prima 90 ms / 1700 ms, che su un computer lento o con la pagina in
+    // background davano meno iterazioni e quindi posizioni diverse). Con
+    // lo stesso input il risultato e' lo stesso su qualsiasi macchina.
+    // minVelocity molto basso: l'arresto anticipato non deve scattare prima
+    // del numero di iterazioni fissato.
+    const opzioniFisica = Object.assign({}, OPZIONI_FISICA_TRASCINAMENTO, { minVelocity: 0.01,
+      stabilization: { enabled:true, iterations:ITERAZIONI_APERTURA_GRUPPO, updateInterval:ITERAZIONI_APERTURA_GRUPPO, fit:false } });
+    let concluso = false;
     const reteOmbra = new vis.Network(contenitoreOmbra,
       { nodes: new vis.DataSet(nodiPreparati), edges: new vis.DataSet(archiPreparati) },
-      { physics: OPZIONI_FISICA_TRASCINAMENTO, layout:{ improvedLayout:false },
+      { physics: opzioniFisica, layout:{ improvedLayout:false },
         interaction:{ dragNodes:false, dragView:false, zoomView:false, hover:false } });
-
     function chiudiERisolvi(){
-      clearInterval(timerControllo);
-      clearTimeout(timerLimite);
+      if(concluso) return;
+      concluso = true;
+      clearTimeout(timerSicurezza);
       const posizioni = reteOmbra.getPositions();
       reteOmbra.destroy();
       contenitoreOmbra.remove();
       resolve(posizioni);
     }
-
-    if(!idsDaAssestare.length){ chiudiERisolvi(); return; }
-
-    // Stessa identica soglia di "fermo" del trascinamento dal vivo
-    // (SOGLIA_PX_FERMO/CONTROLLI_FERMO_DI_SEGUITO/LIMITE_ASSESTAMENTO_MS):
-    // un tetto molto piu' alto (fino a svariati secondi) e' stato provato
-    // ma NON elimina lo scarto residuo che si vede toccando la rivista
-    // subito dopo (quello scarto e' una sensibilita' del trascinamento dal
-    // vivo stesso di fronte a gruppi con molti articoli simili appena
-    // aperti, non un limite di questo calcolo - vedi la nota di consegna) -
-    // percio' qui si resta entro il tempo concordato (apertura completa,
-    // calcolo incluso, entro 1,5-2s) invece di spendere secondi in piu'
-    // senza reale beneficio.
-    const SOGLIA_PX_FERMO_INVISIBILE = SOGLIA_PX_FERMO;
-    const CONTROLLI_FERMO_DI_SEGUITO_INVISIBILE = CONTROLLI_FERMO_DI_SEGUITO;
-    const LIMITE_ASSESTAMENTO_INVISIBILE_MS = LIMITE_ASSESTAMENTO_MS;
-
-    let ultimePosizioni = reteOmbra.getPositions(idsDaAssestare);
-    let controlliFermoDiSeguito = 0;
-    let concluso = false;
-
-    const timerControllo = setInterval(() => {
-      if(concluso) return;
-      const posizioniAttuali = reteOmbra.getPositions(idsDaAssestare);
-      let spostamentoMassimo = 0;
-      idsDaAssestare.forEach(id=>{
-        const prima = ultimePosizioni[id], dopo = posizioniAttuali[id];
-        if(!prima || !dopo) return;
-        spostamentoMassimo = Math.max(spostamentoMassimo, Math.abs(dopo.x-prima.x), Math.abs(dopo.y-prima.y));
-      });
-      ultimePosizioni = posizioniAttuali;
-      if(spostamentoMassimo < SOGLIA_PX_FERMO_INVISIBILE){
-        controlliFermoDiSeguito++;
-        if(controlliFermoDiSeguito >= CONTROLLI_FERMO_DI_SEGUITO_INVISIBILE){ concluso = true; chiudiERisolvi(); }
-      } else {
-        controlliFermoDiSeguito = 0;
-      }
-    }, INTERVALLO_CONTROLLO_ASSESTAMENTO_MS);
-
-    const timerLimite = setTimeout(() => { if(!concluso){ concluso = true; chiudiERisolvi(); } }, LIMITE_ASSESTAMENTO_INVISIBILE_MS);
+    reteOmbra.once("stabilizationIterationsDone", chiudiERisolvi);
+    // rete di sicurezza (non fa parte del calcolo: scatta solo se la
+    // stabilizzazione non termina mai)
+    const timerSicurezza = setTimeout(chiudiERisolvi, 60000);
   });
 }
 
@@ -2148,16 +2237,37 @@ function ripristinaDisposizione(){
   const idsRivisteConGruppiAperti = new Set(
     vista.clusterInfo.filter(c => !clusterInfoCorrente.some(cc => cc.id === c.id)).map(c => c.idRivista).filter(Boolean)
   );
-  idsRivisteConGruppiAperti.forEach(idRivista=>{
-    const nodoBaseRivista = vista.nodiPreparati.find(n => n.id === idRivista);
-    if(!nodoBaseRivista) return;
-    apertureGruppoInCorso++;
-    ricalcolaMembriApertiRivista(idRivista, {x:nodoBaseRivista.x, y:nodoBaseRivista.y}).then(bersagli=>{
-      const aggiornamenti = Object.keys(bersagli).map(id => Object.assign({id}, bersagli[id]));
-      if(aggiornamenti.length) nodesDS.update(aggiornamenti);
-      apertureGruppoInCorso--;
+  // (2026-12-03) Ripristino RIPRODUCIBILE: tutti i membri dei gruppi aperti
+  // tornano prima al punto di partenza deterministico (box base + sparpagliamento),
+  // poi le riviste si ricalcolano UNA ALLA VOLTA in ordine di id, ciascuna sul
+  // risultato definitivo delle precedenti. Cosi' il risultato non dipende da
+  // dove stavano i nodi prima ne' dall'ordine dei tempi di calcolo.
+  const partenze = [];
+  vista.clusterInfo.filter(c => !clusterInfoCorrente.some(cc => cc.id === c.id)).forEach(c=>{
+    const box = vista.nodiPreparati.find(n => n.id === c.id);
+    if(!box) return;
+    c.membri.forEach(m=>{
+      if(!nodesDS.get(m.id)) return;
+      const s = sparpagliamentoDeterministico(m.id);
+      partenze.push({ id:m.id, x:box.x+s.dx, y:box.y+s.dy });
     });
   });
+  if(partenze.length) nodesDS.update(partenze);
+  const rivisteOrdinate = Array.from(idsRivisteConGruppiAperti).sort();
+  if(!rivisteOrdinate.length) return;
+  apertureGruppoInCorso++;
+  let catena = Promise.resolve();
+  rivisteOrdinate.forEach(idRivista=>{
+    catena = catena.then(()=>{
+      const nodoBaseRivista = vista.nodiPreparati.find(n => n.id === idRivista);
+      if(!nodoBaseRivista) return null;
+      return ricalcolaMembriApertiRivista(idRivista, {x:nodoBaseRivista.x, y:nodoBaseRivista.y}).then(bersagli=>{
+        const aggiornamenti = Object.keys(bersagli).map(id => Object.assign({id}, bersagli[id]));
+        if(aggiornamenti.length) nodesDS.update(aggiornamenti);
+      });
+    });
+  });
+  catena.catch(err=>console.error("Errore nel ripristino dei gruppi per anno:", err)).then(()=>{ apertureGruppoInCorso--; });
 }
 
 // "Centra": inquadra tutto cio' che e' attualmente visibile (non i nodi
@@ -4013,7 +4123,7 @@ function campiFonteIndiceHTML(voce){
     .concat(vol ? [vol.libro, vol.curatore, vol.editore, vol.luogo, vol.anno, vol.pagine] : [])
     .every(x => v(x) === "N.D.");
   if(tuttiND) return "<div class='campo campo-stato-voce'><b>N.D.</b></div>";
-  const autore = "Umberto Eco" + (voce.pseudonimo && String(voce.pseudonimo).trim() !== "N.D." ? " [" + escHtmlIndice(voce.pseudonimo) + "]" : "");
+  const autore = (voce.pseudonimo && String(voce.pseudonimo).trim() !== "N.D.") ? escHtmlIndice(voce.pseudonimo) : "Umberto Eco";
   // v1.9: contributo in volume (testo semplice, nessun collegamento; anche per un capitolo
   // che e' pure una ristampa in comune con un articolo: l'indice riporta il contributo in volume): se la
   // fonte non indica nessuna rivista/numero/data/pagina, la scheda descrive il
@@ -4023,7 +4133,7 @@ function campiFonteIndiceHTML(voce){
   if(vol && !periodico){
     return "<div class='campo campo-stato-voce'><b>Informazioni sul contributo originale</b></div>" +
       colonneHTML(
-        [campo("Titolo", ((!vol.libro || ["","N.D."].includes(String(vol.libro).trim())) && vol.link) ? titoloConLink(escHtmlIndice(v(f.titolo)), vol.link) : escHtmlIndice(v(f.titolo))), campo("Autore", autore), campo("Pubblicato in", titoloVolumeHTML(vol)),
+        [campo("Titolo", ((!vol.libro || ["","N.D."].includes(String(vol.libro).trim())) && vol.link) ? titoloConLink(escHtmlIndice(v(f.titolo)), vol.link) : escHtmlIndice(v(f.titolo))), campo("Firmato come", autore), campo("Pubblicato in", titoloVolumeHTML(vol)),
          campo("Editore", escHtmlIndice(v(vol.editore))), campo("Anno", escHtmlIndice(v(vol.anno))), campo("Note", noteConLink(v(notaOk), voce.articolo))],
         [campo("Tipo", "Contributo in volume"), campo("Co-autore", escHtmlIndice(v(voce.coautore))), campo(etichettaCuratoreVolume(v(vol.curatore))[0], escHtmlIndice(etichettaCuratoreVolume(v(vol.curatore))[1])),
          campo("Luogo", escHtmlIndice(v(vol.luogo))), campo("Pagine", escHtmlIndice(v(vol.pagine))), altreRistampeIndiceHTML(voce)]);
@@ -4031,7 +4141,7 @@ function campiFonteIndiceHTML(voce){
   // «quotidiano» se la testata e' un quotidiano del grafo, altrimenti rivista
   const testata = v(f.testata);
   const eQuot = testata !== "N.D." && DATI.nodes.some(n => n.group === "quotidiano" && n.label === testata);
-  const sx = [campo("Titolo", escHtmlIndice(v(f.titolo))), campo("Autore", autore),
+  const sx = [campo("Titolo", escHtmlIndice(v(f.titolo))), campo("Firmato come", autore),
               campo(eQuot ? "Quotidiano" : "Rivista", testata === "N.D." ? "N.D." : htmlTestataFonteIndice(f.testata)), campo("Numero", escHtmlIndice(v(f.numero)))];
   const dx = [campo("Tipo", testata === "N.D." ? "N.D." : "Articolo di " + (eQuot ? "quotidiano" : "rivista")), campo("Co-autore", escHtmlIndice(v(voce.coautore))),
               campo("Data", escHtmlIndice(v(f.data))), campo("Pagine", escHtmlIndice(v(f.pagina)))];
@@ -4104,7 +4214,7 @@ function campiVoceIndiceHTML(voce, idLibro){
       if(!a) return;
       if(!primo) h += "<hr class='divisore-articoli'>";
       primo = false;
-      h += campiArticoloHTML(Object.assign({}, a, {id_completo: a.id, pseudonimo: a.pseudonimo || voce.pseudonimo || null}), {escludiLibro: idLibro, titoloRiga: voce.titolo, senzaRistampe: true, slotFissi: true, titolo: a.label});
+      h += campiArticoloHTML(Object.assign({}, a, {id_completo: a.id, firmato_come: firmaConVoce(a, voce)}), {escludiLibro: idLibro, titoloRiga: voce.titolo, senzaRistampe: true, slotFissi: true, titolo: a.label});
     });
     if(notaVisibile(voce.nota)) h += "<hr class='divisore-articoli'><div class='campo campo-largo'><b>Nota:</b> " + noteConLink(voce.nota, voce.articolo) + "</div>";
     return h;
@@ -4117,10 +4227,10 @@ function campiVoceIndiceHTML(voce, idLibro){
     // v1.7: solo il titolo dell'articolo originale (ora dentro le colonne, vedi campiArticoloHTML).
   }
   // idLibro: il volume consultato, escluso da "Ripubblicato anche in:"
-  // Lo pseudonimo non e' piu' un campo a parte: sta nell'Autore. Se l'Excel
-  // degli indici ne indica uno (voce.pseudonimo) e l'articolo non ha il suo
-  // eco:pseudonimo, si usa quello della voce.
-  if(art) html += campiArticoloHTML(Object.assign({}, art, {id_completo: art.id, pseudonimo: art.pseudonimo || voce.pseudonimo || null}), {escludiLibro: idLibro, titoloRiga: voce.titolo, slotFissi: true, coautore: voce.coautore, titolo: art.label});
+  // «Firmato come»: se l'articolo e' firmato in modo diverso da "Umberto Eco" vale la sua firma;
+  // altrimenti, se l'Excel degli indici indica uno pseudonimo per la voce (voce.pseudonimo), si
+  // usa quello (vedi firmaConVoce).
+  if(art) html += campiArticoloHTML(Object.assign({}, art, {id_completo: art.id, firmato_come: firmaConVoce(art, voce)}), {escludiLibro: idLibro, titoloRiga: voce.titolo, slotFissi: true, coautore: voce.coautore, titolo: art.label});
   else if(voce.coautore) html += "<div class='campo'><b>Co-autore:</b> " + escHtmlIndice(voce.coautore) + "</div>";
   if(notaVisibile(voce.nota)) html += "<div class='campo campo-largo'><b>Nota:</b> " + noteConLink(voce.nota, voce.articolo) + "</div>";
   return html;

@@ -29,8 +29,8 @@
 <http://example.org/eco-graph/schema#> a owl:Ontology ;
     rdfs:label "Ontologia per la bibliografia di Umberto Eco (eco-graph)"@it ;
     rdfs:comment "Estensione minima di Dublin Core, FaBiO, PRISM, FRBR e FOAF per modellare gli articoli di Umberto Eco, le riviste su cui sono usciti, e i libri in cui sono stati ripubblicati. Non usa owl:imports (vedi nota sotto): le classi/proprieta' riusate sono referenziate per URI, non reimportate."@it ;
-    owl:versionInfo "1.12" ;
-    dcterms:modified "2026-10-23"^^xsd:date .
+    owl:versionInfo "1.13" ;
+    dcterms:modified "2026-12-03"^^xsd:date .
 
 #################################################################
 # STORICO VERSIONI
@@ -210,6 +210,21 @@
 #           eco:linkVolumeOriginale (xsd:anyURI). Facoltativa; dati nella
 #           colonna «link_volume_originale» di capitoli_non_collegati.csv e
 #           articoli_volume_originale.csv. Nessuna nuova classe.
+# 1.13 - 2026-12-03 - «firmato come» al posto dello pseudonimo sugli articoli
+#       (richiesta esplicita: per ogni articolo si registra il modo in cui
+#       Eco si e' firmato, sia uno pseudonimo, sia delle iniziali, sia il nome
+#       per esteso).
+#         - Una nuova proprieta' datatype: eco:firmatoCome (xsd:string),
+#           dominio fabio:JournalArticle (i quotidiani ne sono sottoclasse).
+#           Presente su OGNI articolo; se la fonte non indica altro vale
+#           «Umberto Eco». Dati: colonna «Firmato come» di Articoli.xlsx
+#           (che sostituisce la vecchia colonna «Pseudonimo»), campo
+#           firmato_come dei CSV in dati_estratti/tutto/.
+#         - eco:pseudonimo non e' piu' usata sugli articoli: resta solo per
+#           le voci d'indice (colonna «Pseudonimo» di Indice.xlsx); il suo
+#           dominio e' ora eco:VoceIndice (prima l'unione con
+#           fabio:JournalArticle, che spariva cosi' con il suo nodo anonimo).
+#         - dcterms:creator resta Umberto Eco per tutti gli articoli.
 #################################################################
 
 #################################################################
@@ -661,8 +676,14 @@ eco:coautore a owl:DatatypeProperty ;
 
 eco:pseudonimo a owl:DatatypeProperty ;
     rdfs:label "pseudonimo"@it ;
-    rdfs:comment "Pseudonimo con cui l'articolo, o il capitolo, è uscito."@it ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( eco:VoceIndice fabio:JournalArticle ) ] ;
+    rdfs:comment "Pseudonimo con cui il capitolo è indicato nell'indice di un volume, dove presente."@it ;
+    rdfs:domain eco:VoceIndice ;
+    rdfs:range xsd:string .
+
+eco:firmatoCome a owl:DatatypeProperty ;
+    rdfs:label "firmato come"@it ;
+    rdfs:comment "Il modo in cui Umberto Eco ha firmato l'articolo: uno pseudonimo (per esempio «Dedalus»), delle iniziali («U. E.») o il nome per esteso. Se la fonte non indica altro vale «Umberto Eco»."@it ;
+    rdfs:domain fabio:JournalArticle ;
     rdfs:range xsd:string .
 
 #################################################################
