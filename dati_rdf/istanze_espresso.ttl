@@ -7015,17 +7015,6 @@ res:articolo-ja0739 a fabio:JournalArticle ;
     dcterms:title "Ed ecco qui un articolo senza titolo"@it ;
     frbr:partOf res:rivista-l-espresso .
 
-res:articolo-ja0740 a fabio:JournalArticle ;
-    rdfs:label "È bastata una fotografia"@it ;
-    prism:coverDate "1977-05-29"^^xsd:date ;
-    prism:endingPage 15 ;
-    prism:number "21" ;
-    prism:publicationDate "1977"^^xsd:gYear ;
-    prism:startingPage 14 ;
-    dcterms:creator res:persona-umberto-eco ;
-    dcterms:title "È bastata una fotografia"@it ;
-    frbr:partOf res:rivista-l-espresso .
-
 res:articolo-ja0741 a fabio:JournalArticle ;
     rdfs:label "Ma adesso bisogna un po' distinguere"@it ;
     prism:coverDate "1977-06-19"^^xsd:date ;
@@ -28831,7 +28820,7 @@ res:indice-sette-anni-di-desiderio-cronache-1977-1983-017 a eco:VoceIndice ;
 
 res:indice-sette-anni-di-desiderio-cronache-1977-1983-018 a eco:VoceIndice ;
     rdfs:label "Una foto"@it ;
-    eco:articoloCorrispondente res:articolo-ja0727 ;
+    eco:articoloCorrispondente res:articolo-ja0740 ;
     eco:nelIndiceDi res:libro-sette-anni-di-desiderio-cronache-1977-1983 ;
     eco:posizioneInIndice 18 ;
     eco:statoVoce "ristampa" ;
@@ -30273,16 +30262,6 @@ res:articolo-ja0726 a fabio:JournalArticle ;
     dcterms:title "La controcultura"@it ;
     frbr:partOf res:rivista-civilta-delle-macchine .
 
-res:articolo-ja0727 a fabio:JournalArticle ;
-    rdfs:label "Leica e P.38. È bastata una fotografia"@it ;
-    eco:titoloCapitolo "Una foto"@it ;
-    prism:coverDate "1977-05-29"^^xsd:date ;
-    prism:isVersionOf res:libro-sette-anni-di-desiderio-cronache-1977-1983 ;
-    prism:publicationDate "1977"^^xsd:gYear ;
-    dcterms:creator res:persona-umberto-eco ;
-    dcterms:title "Leica e P.38. È bastata una fotografia"@it ;
-    frbr:partOf res:rivista-l-espresso .
-
 res:articolo-ja0735 a fabio:JournalArticle ;
     rdfs:label "C'è un'altra lingua: l'italo-indiano"@it ;
     eco:titoloCapitolo "Il laboratorio in piazza"@it ;
@@ -30307,6 +30286,19 @@ res:articolo-ja0737 a fabio:JournalArticle ;
     prism:startingPage 52 ;
     dcterms:creator res:persona-umberto-eco ;
     dcterms:title "No, perdio, non mi suicido"@it ;
+    frbr:partOf res:rivista-l-espresso .
+
+res:articolo-ja0740 a fabio:JournalArticle ;
+    rdfs:label "È bastata una fotografia"@it ;
+    eco:titoloCapitolo "Una foto"@it ;
+    prism:coverDate "1977-05-29"^^xsd:date ;
+    prism:endingPage 15 ;
+    prism:isVersionOf res:libro-sette-anni-di-desiderio-cronache-1977-1983 ;
+    prism:number "21" ;
+    prism:publicationDate "1977"^^xsd:gYear ;
+    prism:startingPage 14 ;
+    dcterms:creator res:persona-umberto-eco ;
+    dcterms:title "È bastata una fotografia"@it ;
     frbr:partOf res:rivista-l-espresso .
 
 res:articolo-ja0742 a fabio:JournalArticle ;
@@ -37189,7 +37181,7 @@ res:libro-sette-anni-di-desiderio-cronache-1977-1983 a eco:LibroRaccolta,
     dcterms:creator res:persona-umberto-eco ;
     dcterms:publisher "Bompiani"@it ;
     dcterms:title "Sette anni di desiderio. Cronache 1977-1983"@it ;
-    rdfs:comment "Nel dataset risultano collegati 32 capitoli su 43 dell'indice del volume (di cui uno, \"Il silenzio e' di piombo\", corrisponde a DUE capitoli distinti del volume - \"C'e' un'informazione oggettiva?\" e \"La falsificazione e il consenso\" - registrati insieme in un solo titolo_capitolo separato da \"/\"). Degli 11 capitoli restanti, 9 sono segnalati come \"N.D.\" (fonte non determinata) nell'indice stesso, e 2 citano un articolo del Corriere della Sera (27 luglio 1977 e 25 febbraio 1977) non individuato nell'archivio. Il capitolo \"Una foto\" e' collegato all'articolo gia' presente nel dataset (con lo stesso titolo \"leica e P.38...\") invece che a un secondo record quasi duplicato con lo stesso titolo/data ma dati bibliografici piu' precisi (numero e pagine): probabile doppione dello stesso articolo gia' presente nel dataset sotto due id diversi, da verificare in futuro. Su OPAC SBN risulta un'ed. del 1986 (Bompiani); la 1ª ed. del 1983 non ha una scheda individuale in SBN."@it ;
+    rdfs:comment "Nel dataset risultano collegati 32 capitoli su 43 dell'indice del volume (di cui uno, \"Il silenzio e' di piombo\", corrisponde a DUE capitoli distinti del volume - \"C'e' un'informazione oggettiva?\" e \"La falsificazione e il consenso\" - registrati insieme in un solo titolo_capitolo separato da \"/\"). Degli 11 capitoli restanti, 9 sono segnalati come \"N.D.\" (fonte non determinata) nell'indice stesso, e 2 citano un articolo del Corriere della Sera (27 luglio 1977 e 25 febbraio 1977) non individuato nell'archivio. Il capitolo \"Una foto\" e' collegato all'articolo \"È bastata una fotografia\" (L'Espresso, n. 21, 29 maggio 1977, pp. 14-15). Un secondo record dello stesso articolo (\"Leica e P.38. È bastata una fotografia\", senza numero e pagine) era un doppione ed e' stato tolto dal dataset il 3 dicembre 2026. Su OPAC SBN risulta un'ed. del 1986 (Bompiani); la 1ª ed. del 1983 non ha una scheda individuale in SBN."@it ;
     rdfs:seeAlso <https://opac.sbn.it/en/risultati-ricerca-avanzata/-/opac-adv/index/1/ITICCUPAL0018041?fieldvalue%5B1%5D=sette+anni+di+desiderio+eco&fieldaccess%5B1%5D=Keywords%3A1016&fieldstruct%5B1%5D=ricerca.parole_tutte%3A4%3D6&struct%3A1001=ricerca.parole_almeno_una%3A%40or%40> .
 
 res:libro-il-costume-di-casa a eco:LibroRaccolta,

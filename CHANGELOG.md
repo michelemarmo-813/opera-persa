@@ -3,6 +3,24 @@
 Registro delle versioni del progetto (sito + dati RDF). Copre l'intero progetto; per lo storico delle sole modifiche
 allo schema dell'ontologia, vedi anche il commento "STORICO VERSIONI" in `grafo_eco/ontologia_eco.ttl`.
 
+## 2026-12-03 (113) — Eliminato il doppione JA0727 «Leica e P.38. È bastata una fotografia»; JA0740 collegato a «Sette anni di desiderio»
+
+Backup `20261203-1013` in `backup/` (e nelle sottocartelle di backup degli script). I due record «Leica e P.38» (L'Espresso, stessa data) e «È bastata una fotografia» erano lo stesso articolo registrato due volte: si tiene JA0740 (dati bibliografici più precisi: n. 21, pp. 14-15), si elimina JA0727.
+- **Sorgente**: `sorgenti/Articoli.xlsx`, foglio journal_article, tolta la riga di JA0727 (Tabella1 ora A3:L2267); tutte le altre celle, link ipertestuali e altezze di riga verificati identici.
+- **Script**: `aggiorna_da_articoli.py`, nuova voce in `RIGHE_RIMOSSE_CONSAPEVOLMENTE` per JA0727; applicato con `--applica` (log `tutto/aggiornamento_da_articoli_20261203.csv`). L'Espresso passa da 1621 a 1620 articoli.
+- **Collegamento al libro**: in `articoli_riviste_tutte.csv` JA0740 riceve `ristampa_in_volume_raw` = «Sette anni di desiderio, con il titolo "Una foto"»; in `indici_volumi.csv` la voce 18 «Una foto» punta a JA0740 (riconoscimento rivista+numero+data+titolo, nessuna discrepanza); aggiornata la nota in `raccolte_eco.csv`.
+- **Rigenerati** RDF, dati del sito e grafo: 2.804 nodi (−1), 3.200 archi (−1), 34.069 triple (−7), 2.264 fabio:JournalArticle (−1); quattro formati RDF isomorfi, nessun riferimento pendente, nessun nodo `ja0727`.
+- **Verifiche nel browser** (librerie servite in locale): nessun errore di pagina, tutte le schede caricate, SPARQL restituisce JA0740 → «Sette anni di desiderio», n. 21, titoloCapitolo «Una foto»; nessun avviso sulle posizioni precalcolate (`posizioni_iniziali.js` invariato).
+- Invariati: `index.html`, `genesi.html`, `stile.css`, `ontologia_eco.ttl`.
+
+## 2026-11-17 (112) — Word «Documentazione Tecnica»: controllo e correzioni
+
+Backup `20261117-1700` (suffisso `_controllo_word`) in `backup/`: Word e CHANGELOG. Controllo del Word contro lo stato reale del progetto (cifre, file citati, CSV letti dagli script, funzioni del sito, rimandi interni). Nessun dato, script o file del sito modificato; il capitolo 20 resta identico.
+- **Cifre corrette** (capitoli 1–19): capitoli non collegati 43 → 31; volumi con indice «sei» → 15; articoli con pseudonimo 6 → 41 (38 Dedalus, 3 altri); query di esempio verificate «13» → 15.
+- **Rimandi interni corretti**: «capitolo 12.2» → 12.4 (indice de La bustina di minerva), «12.5» → 12.8 (statistiche calcolate), «6.3» (inesistente) → 6.
+- **Aggiunto**: `opera_recensita.csv` fra gli input della catena (letto da `genera_rdf.py`); capitolo 15.3, il sito richiede una connessione per vis-network 9.1.6 (cdnjs) e Oxigraph 0.5.11 (jsDelivr); nuovo paragrafo 15.5 sulla pubblicazione con GitHub Pages (repository, file pubblicati, cosa escluso da `.gitignore`, commit e push).
+- **Non documentati, in attesa di indicazioni**: i file `dati_rdf/ontologia_webvowl.ttl` e `.owl` (3 novembre, già nel repository).
+
 ## 2026-10-28 (111) — Rubriche dei quotidiani, tabella Excel, file storici, capitolo 20, etichette di versione, pulizia dei backup
 
 Backup datati (`_rubriche_tabella` 20261028-1700, `_file_storici` 20261028-1730, `_cap20_storico` 20261028-1740, `_versioni_commenti` 20261028-1750, `_pesi_backup` 20261028-1820, `_111_finale` 20261028-1830). Istantanea iniziale e finale a confronto: nodi 2805, archi 3201, 34076 triple, 15 query SPARQL, grafo (633/645 e 189/320), schede, ordinamenti, link, console vuota; `posizioni_iniziali.js` invariato. L'unica differenza nei dati del sito è dichiarata al punto 1.
