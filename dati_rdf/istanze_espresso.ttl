@@ -3703,9 +3703,8 @@ res:articolo-ja0339 a fabio:JournalArticle ;
 res:articolo-ja0340 a fabio:JournalArticle ;
     rdfs:label "[nota introduttiva senza titolo]"@it ;
     eco:firmatoCome "Umberto Eco"@it ;
-    eco:numeroRicostruitoDaData true ;
     prism:endingPage 137 ;
-    prism:number "8/9" ;
+    prism:number "8/9/10" ;
     prism:publicationDate "1964"^^xsd:gYear ;
     prism:startingPage 137 ;
     dcterms:creator res:persona-umberto-eco ;
@@ -3728,9 +3727,8 @@ res:articolo-ja0341 a fabio:JournalArticle ;
 res:articolo-ja0342 a fabio:JournalArticle ;
     rdfs:label "La triennale di Milano, intervista a Umberto Eco"@it ;
     eco:firmatoCome "Umberto Eco"@it ;
-    eco:numeroRicostruitoDaData true ;
     prism:endingPage 134 ;
-    prism:number "8/9" ;
+    prism:number "8/9/10" ;
     prism:publicationDate "1964"^^xsd:gYear ;
     prism:startingPage 134 ;
     dcterms:creator res:persona-umberto-eco ;
@@ -24718,15 +24716,6 @@ res:articolo-na0231 a fabio:NewspaperArticle ;
     dcterms:title "L’Europa incerta tra rinascita e decadenza"@it ;
     frbr:partOf res:quotidiano-la-repubblica .
 
-res:articolo-na0232 a fabio:NewspaperArticle ;
-    rdfs:label "Quel suo futuro così incerto tra rinascita e decadenza"@it ;
-    eco:firmatoCome "Umberto Eco"@it ;
-    prism:coverDate "2003-05-31"^^xsd:date ;
-    prism:publicationDate "2003"^^xsd:gYear ;
-    dcterms:creator res:persona-umberto-eco ;
-    dcterms:title "Quel suo futuro così incerto tra rinascita e decadenza"@it ;
-    frbr:partOf res:quotidiano-la-repubblica .
-
 res:articolo-na0233 a fabio:NewspaperArticle ;
     rdfs:label "Il manuale degli antisemiti"@it ;
     eco:firmatoCome "Umberto Eco"@it ;
@@ -25633,24 +25622,15 @@ res:articolo-na0320 a fabio:NewspaperArticle ;
     dcterms:title "Non citate più Pericle era un populista"@it ;
     frbr:partOf res:quotidiano-la-repubblica .
 
-res:articolo-na0321 a fabio:NewspaperArticle ;
-    rdfs:label "Il realismo minimo"@it ;
-    eco:firmatoCome "Umberto Eco"@it ;
-    prism:coverDate "2012-03-11"^^xsd:date ;
-    prism:publicationDate "2012"^^xsd:gYear ;
-    dcterms:creator res:persona-umberto-eco ;
-    dcterms:title "Il realismo minimo"@it ;
-    frbr:partOf res:quotidiano-la-repubblica .
-
 res:articolo-na0322 a fabio:NewspaperArticle ;
-    rdfs:label "Il Realismo minimo"@it ;
+    rdfs:label "Il realismo minimo"@it ;
     eco:firmatoCome "Umberto Eco"@it ;
     prism:coverDate "2012-03-11"^^xsd:date ;
     prism:endingPage 46 ;
     prism:publicationDate "2012"^^xsd:gYear ;
     prism:startingPage 46 ;
     dcterms:creator res:persona-umberto-eco ;
-    dcterms:title "Il Realismo minimo"@it ;
+    dcterms:title "Il realismo minimo"@it ;
     frbr:partOf res:quotidiano-la-repubblica .
 
 res:articolo-na0323 a fabio:NewspaperArticle ;
@@ -37686,7 +37666,7 @@ res:articolo-ja2236 a fabio:JournalArticle ;
     frbr:partOf res:rivista-almanacco-del-bibliofilo .
 
 res:articolo-ja2252 a fabio:JournalArticle ;
-    rdfs:label "Cultura come spettacolo"@it ;
+    rdfs:label "Cultura come spettacolo?"@it ;
     eco:firmatoCome "Umberto Eco"@it ;
     eco:titoloCapitolo "Cultura come spettacolo"@it ;
     prism:endingPage 29 ;
@@ -37695,7 +37675,7 @@ res:articolo-ja2252 a fabio:JournalArticle ;
     prism:publicationDate "1980"^^xsd:gYear ;
     prism:startingPage 27 ;
     dcterms:creator res:persona-umberto-eco ;
-    dcterms:title "Cultura come spettacolo"@it ;
+    dcterms:title "Cultura come spettacolo?"@it ;
     frbr:partOf res:rivista-la-societa-quaderni-politica-cultura-economia .
 
 res:articolo-na0001 a fabio:NewspaperArticle ;

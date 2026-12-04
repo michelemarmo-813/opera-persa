@@ -3,6 +3,32 @@
 Registro delle versioni del progetto (sito + dati RDF). Copre l'intero progetto; per lo storico delle sole modifiche
 allo schema dell'ontologia, vedi anche il commento "STORICO VERSIONI" in `grafo_eco/ontologia_eco.ttl`.
 
+## 2026-12-04 (120) — Eliminati due doppioni su «La Repubblica»: «Il realismo minimo» (2012) e l'articolo del 31 maggio 2003
+
+Backup `20261204-1211` in `backup/` (Articoli.xlsx, CHANGELOG, Word, aggiorna_da_articoli.py, dati.js, grafo_completo_ttl.js, query_esempio.js, dati_rdf/, grafo_dati.json, articoli_quotidiani_tutti.csv). Su indicazione di Michele:
+- **«Il realismo minimo», 11 marzo 2012**: NA0321 («Il realismo minimo», senza pagina) e NA0322 («Il Realismo minimo», p. 46) erano lo stesso articolo. Si tiene NA0322 con il titolo «Il realismo minimo» e la pagina 46; NA0321 è eliminato.
+- **31 maggio 2003**: NA0231 «L'Europa incerta tra rinascita e decadenza» e NA0232 «Quel suo futuro così incerto tra rinascita e decadenza» erano lo stesso articolo con due titoli. Si tiene NA0231 con il suo titolo; NA0232 è eliminato.
+- **Collegamenti a libri**: nessuno dei quattro articoli era collegato a un libro (né ristampa né estratto: nessuna citazione in Indice.xlsx, Estratti.xlsx, `indici_volumi.csv`, `ristampe_aggiunte.csv` o nel grafo, dove avevano solo il collegamento alla testata), quindi non c'è stato nulla da rifare.
+- **Sorgente**: in `sorgenti/Articoli.xlsx`, foglio newspaper_article, tolte le due righe e corretto il titolo di NA0322 (Tabella5 ora A3:J376); le altre celle sono identiche (nessun link ipertestuale nel foglio, nessuna altezza di riga impostata).
+- **Script**: `aggiorna_da_articoli.py`, due nuove voci in `RIGHE_RIMOSSE_CONSAPEVOLMENTE` (NA0321, NA0232); applicato con `--applica` (registro `aggiornamento_da_articoli_20261204-1211.csv`: 2 RIMOSSO, 1 MODIFICATO); poi `genera_rdf.py`, `importa_indici.py`, `genera_rdf.py`, `genera_dati_sito.py`. La Repubblica passa da 221 a 219 articoli nel foglio dei quotidiani (375 → 373 in tutto).
+- **Cifre**: 36.739 triple (−16), 2.812 nodi (−2), 3.208 archi (−2), 2.647 articoli (−2); nessun riferimento rimasto ai due articoli eliminati in dati.js, grafo_dati.json, grafo_completo_ttl.js e RDF. `posizioni_iniziali.js` e `index.html` invariati. Verificato nel browser: nessun errore e nessun avviso sulle posizioni (nodi e archi della vista restano quelli salvati).
+- **Word**: aggiornate le cifre (triple, articoli di quotidiano, righe di newspaper_article, nodi e archi). Il capitolo 20 è invariato.
+
+## 2026-12-04 (119) — «Cultura come spettacolo» diventa «Cultura come spettacolo?»
+
+Backup `20261204-1142` in `backup/` (Articoli.xlsx, CHANGELOG, Word, dati.js, grafo_completo_ttl.js, query_esempio.js, dati_rdf/, grafo_dati.json, articoli_riviste_tutte.csv, indici_volumi.csv, ristampe_aggiunte.csv).
+- **Sorgente**: in `sorgenti/Articoli.xlsx`, foglio journal_article, riga 2255 (JA2252, *La Società. Quaderni*, n. 2, aprile-maggio 1980, pp. 27-29) il titolo «Cultura come spettacolo» diventa «Cultura come spettacolo?». Nessun'altra cella, link o altezza di riga è cambiata. Il titolo con il punto interrogativo era già quello dell'indice di *Sette anni di desiderio*.
+- **Pipeline**: `aggiorna_da_articoli.py --applica` (1 modifica, registro `aggiornamento_da_articoli_20261204-1142.csv`), poi `genera_rdf.py`, `importa_indici.py`, `genera_rdf.py`, `genera_dati_sito.py`.
+- **Effetti**: cambiano solo `dc:title` e `rdfs:label` dell'articolo e l'etichetta e il tooltip in `dati.js`; il collegamento al libro (abbinamento per rivista, numero, data e titolo) è invariato e `indici_volumi.csv` identico. 36.755 triple, nodi e archi invariati; `posizioni_iniziali.js` e `index.html` invariati. Word invariato (non cita né l'articolo né cifre cambiate).
+
+## 2026-12-04 (118) — «Marcatré»: il numero 8/9 è in realtà 8/9/10
+
+Backup `20261204-1132` in `backup/` (Articoli.xlsx, CHANGELOG, Word, dati.js, grafo_completo_ttl.js, query_esempio.js, dati_rdf/, grafo_dati.json, articoli_riviste_tutte.csv).
+- **Sorgente**: in `sorgenti/Articoli.xlsx`, foglio journal_article, colonna «Numero», le due celle `8/9` di *Marcatré* 1964 (righe 429 e 431: «[nota introduttiva senza titolo]», JA0340, e «La triennale di Milano, intervista a Umberto Eco», JA0342) diventano `8/9/10`. Verificato: nessun'altra cella, link ipertestuale o altezza di riga è cambiata.
+- **Pipeline**: `aggiorna_da_articoli.py --applica` (4 modifiche: i due numeri e, per ciascun articolo, il campo «numero ricostruito da data», che passa da vero a falso perché il numero ora è trascritto dalla fonte; registro `aggiornamento_da_articoli_20261204-1132.csv`), poi `genera_rdf.py`, `importa_indici.py`, `genera_rdf.py`, `genera_dati_sito.py`.
+- **Cifre**: 36.755 triple (−2: spariscono i due `eco:numeroRicostruitoDaData`); nodi e archi invariati; articoli con dato ricostruito da data da 35 a 33. Quattro formati RDF generati; `posizioni_iniziali.js` e `index.html` invariati. Verificato nel browser: nessun errore e nessun avviso sulle posizioni.
+- **Word**: aggiornati il numero di triple, il numero dei casi di dati ricostruiti da Excel (37 → 35 righe dell'elenco anomalie, capitoli 8 e sulle limitazioni) e l'elenco dei numeri di *Marcatré* (nn. 8/9/10, 11/13, 23/25). Il capitolo 20 è invariato.
+
 ## 2026-12-03 (117) — Vista a grafo: controllo sugli archi, gruppi per anno riproducibili, «Gioventù» e «L'Esopo» riportate a una distanza coerente
 
 Backup `20261203-1954` in `backup/` (index.html, posizioni_iniziali.js, ricalcola_da_posizioni_precedenti.py, precalcola_layout.js, CHANGELOG, Word). Nessun dato modificato: cambiano `index.html`, `posizioni_iniziali.js` e i due script in `grafo_eco/layout_iniziale/`. La verifica completa della vista (stato delle posizioni, gruppi aperti, testate in periferia) è in `backup/verifica_grafo_20261203/`.
